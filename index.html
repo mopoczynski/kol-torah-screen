@@ -503,7 +503,10 @@ setInterval(function(){
 var wallAnim=null, wallKey="";
 function renderWall(partners){
   var names=(partners||[]).slice(1).filter(function(r){ return (r[0]||"").trim() && yes(r[1]); })
-    .map(function(r){ return { n:r[0].trim(), lead:(Number(String(r[2]||"").replace(/[^\d.]/g,""))||0)>=100 }; });
+    .map(function(r){ return { n:r[0].trim().replace(/\s+and\s+/gi," & "), lead:(Number(String(r[2]||"").replace(/[^\d.]/g,""))||0)>=100 }; });
+  /* A–Z by last name, same as the website: last word of the wall name, skipping Family/Jr./Sr./II–IV */
+  var lastKey=function(n){ var w=n.replace(/[^A-Za-z֐-׿\s'-]/g," ").trim().split(/\s+/).filter(function(x){ return !/^(family|jr|sr|ii|iii|iv)$/i.test(x); }); return (w[w.length-1]||n).toLowerCase()+" "+n.toLowerCase(); };
+  names.sort(function(a,b){ return lastKey(a.n).localeCompare(lastKey(b.n)); });
   var key=JSON.stringify(names); if(key===wallKey) return; wallKey=key;
   var inner=$("wallInner"), box=$("wallBox");
   if(wallAnim){ wallAnim.cancel(); wallAnim=null; }

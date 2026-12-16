@@ -95,8 +95,8 @@ main{position:absolute;left:40px;right:40px;top:128px;bottom:24px;display:grid;g
 .pillars .heb,.partners .heb{display:inline;font-size:.75em;font-weight:400;margin-left:.45em}.partners{display:grid;grid-template-columns:1fr;column-gap:28px}
 .partners.two{grid-template-columns:1fr 1fr;column-gap:20px}
 .partners.two div{font-size:calc(24px * var(--ws))}
-.partners div{font-family:"EB Garamond",Georgia,serif;font-size:calc(27px * var(--ws));line-height:1.45;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pillars div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.partners div{font-family:"EB Garamond",Georgia,serif;font-size:calc(27px * var(--ws));line-height:1.3;padding:3px 0 3px 1em;text-indent:-1em;font-weight:500}   /* a name too long for one line wraps (indented) instead of being cut off */
+.pillars div{padding-left:1em;text-indent:-1em}
 .wempty{font-family:"Playfair Display",serif;font-style:italic;font-size:28px;color:var(--muted);padding-top:20px}
 
 /* ---------- center ---------- */
@@ -524,7 +524,7 @@ function renderWall(partners){
   var build=function(){
     var frag=document.createDocumentFragment(), lead=names.filter(function(x){return x.lead;}), rest=names.filter(function(x){return !x.lead;});
     if(lead.length){ var g=el("div","wgroup"); g.append(el("span","label","Pillars")); var p=el("div","pillars"); lead.forEach(function(x){p.append(nameEl("div",null,x.n));}); g.append(p); frag.append(g); }
-    if(rest.length){ var g2=el("div","wgroup"); g2.append(el("span","label","Partners")); var q=el("div","partners"+(rest.length>8?" two":"")); rest.forEach(function(x){q.append(nameEl("div",null,x.n));}); g2.append(q); frag.append(g2); }
+    if(rest.length){ var g2=el("div","wgroup"); g2.append(el("span","label","Partners")); var q=el("div","partners");   /* one name per line; the list scrolls when it is longer than the panel */ rest.forEach(function(x){q.append(nameEl("div",null,x.n));}); g2.append(q); frag.append(g2); }
     return frag;
   };
   inner.replaceChildren();

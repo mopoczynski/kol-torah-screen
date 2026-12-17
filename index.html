@@ -490,9 +490,12 @@ function plaqueItems(data, now){
 }
 var plaqueIdx=0, plaqueKey="";
 function fitText(box, span, max, min){
+  if(!box.clientHeight) return;   /* hidden (flyer on top): size it when it shows */
   var s=max; span.style.fontSize=s+"px";
   while(s>min && (span.scrollHeight>box.clientHeight || span.scrollWidth>box.clientWidth)){ s-=2; span.style.fontSize=s+"px"; }
 }
+/* safety net: if the dedication ever spills out of the plaque, size it again */
+setInterval(function(){ try{ var b=$("plaqueText"), sp=b.firstChild; if(b.clientHeight && (sp.scrollHeight>b.clientHeight || sp.scrollWidth>b.clientWidth)) fitText(b, sp, 50, 22); }catch(e){} }, 30000);
 function showPlaque(items){
   var it=items[plaqueIdx%items.length];
   $("plaqueTitle").textContent=it.title; $("plaqueSub").textContent=it.sub;
@@ -598,7 +601,7 @@ function setFlyers(list, sponsored){
   list=list.filter(function(u){ return !(flyerBad[u] && Date.now()-flyerBad[u]<10*60000); });   /* retry a failed flyer after 10 minutes */
   var mode=list.length?(sponsored?"flyer-photo":"flyer-full"):"";
   if(mode!==flyerMode){ var c=$("centerCol"); c.classList.remove("flyer-full","flyer-photo"); if(mode) c.classList.add(mode); flyerMode=mode;
-    if(!sponsored) try{ fitText($("plaqueText"), $("plaqueText").firstChild, 50, 22); }catch(e){} }
+    try{ fitText($("plaqueText"), $("plaqueText").firstChild, 50, 22); }catch(e){} }   /* plaque may have been sized while hidden: size it again now that it shows */
   if(JSON.stringify(list)===JSON.stringify(flyers)) return;
   flyers=list; flyerIdx=-1; clearTimeout(flyerTimer); if(flyers.length) showFlyer();
 }
